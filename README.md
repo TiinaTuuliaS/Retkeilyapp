@@ -1,6 +1,30 @@
 # Retkeilyapp – paikallinen kehitys Windowsissa
 
+## Pikakäynnistys
+
+Aja projektin juurikansiosta kahdessa eri terminaalissa:
+
+```powershell
+.\back
+```
+
+```powershell
+.\front
+```
+
+Offline-kokeiluun pysäytä frontti Ctrl+C:llä ja aja sen sijaan ` .\offline`.
+Komento tekee buildin ja käynnistää esikatselun vain, jos build onnistui.
+Avaa http://localhost:5173/. Kun palaat offline-kokeilusta kehitykseen,
+käynnistä `.\front` ja avaa http://localhost:5173/?dev=1.
+Kaikki kolme komentoa käyttävät projektin omaa Nodea. Backend tarvitsee
+edelleen käynnissä olevan PostgreSQL-tietokannan.
+
 ## UKK:n offline-karttakokeilu (6.11.2026)
+
+**12.11.2026:** mukana on myös **Hervanta–Suolijärven lähitestien offline-alue**
+(noin 3,6 Mt), jossa ovat Suoliojan ja Vuoreksenrannan nuotiopaikat.
+Lataus löytyy yläpalkin avattavasta offline-osiosta sekä alueeseen kuuluvien kohteiden korteista. UKK ja Hervanta tallennetaan erikseen ja voivat olla
+laitteella yhtä aikaa. Katso [offline-ohje](docs/offline-pilot.md).
 
 Kiilopää–Luulampi-alueen (noin 7 × 9 km) MML-maastokartan voi tallentaa
 laitteelle kohteineen. Kokeilu ei kata koko UKK:ta. Kartta on vuoden 2025

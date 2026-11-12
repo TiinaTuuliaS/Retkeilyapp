@@ -1,0 +1,19 @@
+{
+  "id": "hervanta-suolijarvi-v1",
+  "areaKey": "hervanta",
+  "parkSlug": null,
+  "name": "Hervanta–Suolijärvi",
+  "bounds": [
+    23.77,
+    61.425,
+    23.84,
+    61.465
+  ],
+  "image": "/offline/hervanta-suolijarvi.webp",
+  "bytes": 3640444,
+  "sha256": "49308bafb2087dd0e8ed01153a1158964410f73b7254500a97cc1a577f09f72e",
+  "dataYear": 2025,
+  "source": "https://www.nic.funet.fi/index/geodata/mml/peruskartta/2025/M4/M42/M4211R.png",
+  "attribution": "Maastotiedot © Maanmittauslaitos 2025 · CC BY 4.0 · jakelu CSC/Paituli",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+}

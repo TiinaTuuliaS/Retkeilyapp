@@ -1,0 +1,113 @@
+KONKARI – uuden kehityskeskustelun lähtötiedot
+Päivitetty 12.11.2026
+
+TAVOITE JA TYÖTAPA
+Suomen retkikohteita kokoava sovellus, jossa retkeilijät raportoivat kohteiden,
+käymälöiden ja vesipisteiden tilanteesta. Puhelinkäyttö on tärkein käyttötapa.
+Kehitetään pienin, käyttäjälle selitetyin askelin ja pienellä budjetilla.
+Avoimet aineistot ovat ensisijaisia. Rajaa työ ja testit tehtävän mukaan,
+jotta krediittejä ei kulu turhaan toistuviin laajoihin tarkistuksiin.
+
+TEKNIIKKA JA KÄYNNISTYS
+Projektikansio: C:\Users\tiina\Desktop\Retkeilyapp
+Frontend: React/Vite/React Leaflet. Backend: NestJS/TypeORM/PostgreSQL/PostGIS.
+Tietokanta localhost:5433, backend localhost:3000, frontend localhost:5173.
+Projektin oma Node sijaitsee .tools-kansiossa; yhteistä Nodea/PATHia ei muuteta.
+Juurikansiossa kahteen terminaaliin: .\back ja .\front
+Offline-kokeiluun frontin sijaan .\offline (build + preview).
+Älä aja front- ja offline-palvelimia samanaikaisesti. Pysäytys Ctrl+C.
+Paluu offline-esikatselusta kehitykseen: .\front, sitten localhost:5173/?dev=1.
+Uuden offline-buildin jälkeen sulje vanhat välilehdet ja avaa sivu uudelleen.
+Älä tyhjennä selaintietoja, jos lähettämättömiä havaintoja on jonossa.
+
+KEHITYSKAARI
+1. Korjattiin projektikohtainen käynnistys ja raporttien tallennuksen validointi.
+   Backendin ja frontendin erilliset Git-repot yhdistettiin. Salaisuudet ovat
+   paikallisessa .env-tiedostossa, eivät lähdekoodiin kopioitavaksi.
+2. Keskeneräisestä testidatasta siirryttiin rajattuihin LIPAS- ja OSM-tuonteihin.
+   Kohteet tunnistetaan lähdetunnisteilla: uusintatuonti ei tee kaksoiskappaleita
+   eikä korvaa käyttäjähavaintoja. Lähteet ja lisenssit näytetään.
+3. Kansallispuistosivuja lisättiin: Nuuksio, UKK, Seitseminen, Helvetinjärvi,
+   Pallas–Yllästunturi, Lemmenjoki, Oulanka, Koli ja Repovesi.
+   Kattavuus vaihtelee; mukanaolo ei tarkoita kaikkien palveluiden löytymistä.
+   Hervannan lähitestikohteet ovat Suoliojan ja Vuoreksenrannan nuotiopaikat
+   (tietokannan id:t 96 ja 97). Niille ei haluta omaa aluesivua.
+4. Rakennettiin kohdekortit, palvelukohtaiset kuntoraportit sekä erilliset
+   päivätyt vesi- ja käyttötilahavainnot. Vesihavainto ei takaa juomakelpoisuutta.
+5. Lisättiin käyttäjätilit, oma profiili/avatar/kuvaus, tallennetut kohteet,
+   yksityinen retkipäiväkirja, merkintöjen julkaisu kavereille tai kaikille,
+   eläinhavaintotekstit, kaveripyynnöt ja yhteiset retkisuunnitelmat.
+   Admin-rooli on olemassa. Retkeilijäpisteitä ei ole toteutettu.
+6. Sovelluksen nimeksi tuli Konkari. Nykyinen ilme: vihreä, vaalea pohja,
+   keltaiset korostukset. Otsikko: ”Pieni havainto, suuri apu.”
+   Kartta ja kohdekortti ovat pääosassa, kartan alueen kohdelista niiden alla
+   ja kansallispuistolinkit sen jälkeen. Navigaatiossa on puistopudotusvalikko.
+
+OFFLINE-TILANNE
+Havainnot tallennetaan selaimen IndexedDB-jonoon ja lähetetään yhteyden palattua,
+kun sovellus on auki. Palvelin estää saman havainnon kaksoistallennuksen.
+Lähetys tarkistaa oikean käyttäjän istunnon; paikallinen käyttäjämuisti ei
+ole palvelimen kirjautuminen. Oma sivu/päiväkirja eivät vielä toimi offline.
+
+Kaksi erikseen tallennettavaa MML-maastokartan kokeilualuetta (aineisto 2025):
+- UKK / Kiilopää–Luulampi, noin 7 × 9 km ja 3,2 Mt, Sivakkaojan laavu.
+- Hervanta–Suolijärvi, noin 4 × 4 km ja 3,6 Mt, molemmat lähitestikohteet.
+Kartta ja kohdetiedot tallennetaan kokonaisuutena; epäonnistunut päivitys
+säilyttää edellisen version. Alueet eivät korvaa toisiaan. Alueen poisto
+ei poista havaintojonoa. Koko puistoa tai koko Hervantaa ei ole ladattavissa.
+Sovelluksen uudelleenavaaminen offline toimii rakennetussa esikatselussa
+service workerin avulla, ei tavallisessa Vite dev -tilassa.
+OSM:n julkisia karttatiiliä ei kerätä offline-paketiksi.
+
+MIHIN JÄIMME
+Offline-toiminnot tiivistettiin yläpalkin avattavaan osioon: yksi lyhyt ohje,
+kaksi pientä alueriviä latauskokoineen ja erikseen avattavat lisätiedot.
+Lähetysjono näkyy vain, kun havaintoja on. Etusivulta poistettiin erilliset
+offline-nostot. Kohdekortissa ja UKK:n sivulla on asiaankuuluva lataustoiminto.
+
+Viimeksi tarkistettiin responsiivisuus: 35 tarkistusta seitsemässä näyttökoossa
+(320–1440 px, myös vaakasuuntainen puhelin) meni läpi. Kosketuspainallusalueita
+suurennettiin vähintään 44 px:iin testatuissa ohjaimissa, lomakekenttien fontti
+16 px:iin ja dokumentin kieleksi korjattiin suomi. Frontendin build onnistui.
+Offline-selaintestit ovat aiemmin läpäisseet uudelleenavaamisen ilman verkkoa,
+molempien lähikohteiden raportoinnin, käyttäjän vaihtumisen ja jonon lähetyksen.
+Testilähetykset on simuloitu: ne eivät kirjoita oikeita havaintoja tietokantaan.
+
+SEURAAVA ASKEL / RAJAUKSET
+Käyttäjän omat käytännön testit odottavat. Oikean puhelimen GPS-, lentotila-
+ja maastotestiä ei ole tehty. Puhelintestaus vaatii puhelimella saavutettavan
+HTTPS-ympäristön sekä frontend/API/CORS/istuntoasetusten valmistelun;
+tietokoneen localhost ei sellaisenaan toimi puhelimessa. Julkaisua ei ole tehty.
+Älä aloita julkaisua tai uusia laajoja ominaisuuksia pelkän tämän muistion perusteella.
+Ennen julkista käyttöä tarvitaan vielä mm. tilien palautus-/vahvistustoimintojen
+ja muun tuotantovalmiuden tarkistus. Käyttäjien uusien kohteiden lisäys ja
+pelillistäminen ovat ideoita, eivät valmiita ominaisuuksia.
+
+HYÖDYLLISET TIEDOSTOT
+Railway-valmistelu 12.11.2026: juuren Dockerfile ja railway.json rakentavat
+frontendin ja backendin yhteen palveluun (sama HTTPS-origin, API /api).
+Paikalliset käynnistyskomennot säilyvät. Siirto- ja puhelintestiohje:
+docs/railway-pilot.md. Kohdetiedot siirretään nykyisestä kannasta tunnisteineen,
+niitä ei rakenneta uudelleen. Tietokantaa ei vielä siirretty eikä palvelua julkaistu.
+Frontendin paikallinen ja /api-build sekä backendin build onnistuivat.
+Rajatut kirjautumistestit: 7 läpi; offline-alueiden yksikkötestit: 3 läpi.
+Docker-imagea tai Railway-ympäristöä ei vielä kokeiltu.
+Jatkotarkistus 12.11.: kohdepalvelun testien puuttuvat riippuvuudet korjattu.
+Backendin kaikki 84 yksikkötestiä, 4 HTTP-testiä ja frontendin 11 testiä läpi.
+Hello World -pohjakoodi korvattu tietokantayhteyden tarkistavalla /api/health-
+reitillä. Express määritelty suoraksi riippuvuudeksi. Käyttämättömät pohjakuvat
+poistettu ja pohja-README:t korvattu projektin ohjeilla; docs/cleanup-2026-11-12.md.
+Paikallinen julkaisuasetusten koeajo portissa 3012: frontend, 128 kohdetta,
+9 puiston rajat, offline-tiedostot ja yksityisten reittien kirjautumissuoja OK.
+Koeajo käytti vain lukupyyntöjä nykyiseen kantaan; tietoja ei siirretty/muutettu.
+Koneelta ei löytynyt Dockeria, joten image-buildin tarkistus on vielä avoin.
+Käyttäjällä on Railway-tili ja tilaus. Julkaisua ei tehdä ennen valmisteluja.
+
+README.md, docs/offline-pilot.md
+frontend/src/OfflineStatus.jsx, OfflineAreas.jsx, OfflineArea.jsx, OfflineMap.jsx
+frontend/src/offline-area.js, observation-outbox.js
+scripts/test-offline-browser.mjs, scripts/test-responsive.mjs
+scripts/prepare-offline-ukk.py, scripts/prepare-offline-hervanta.py
+data-preview/ sisältää aineistot ja tuontien tarkastelut.
+Tarkista aluksi git status: kaikkea viime työskentelyssä tehtyä ei välttämättä
+ole commitoitu. Säilytä käyttäjän omat muutokset.

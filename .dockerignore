@@ -1,0 +1,13 @@
+.git
+.tools
+.repo-backups
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+**/coverage
+**/*.dump
+**/*.backup
+data-preview/**/fetches
+data-preview/**/*.tmp

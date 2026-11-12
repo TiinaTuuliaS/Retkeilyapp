@@ -117,11 +117,12 @@ export class SessionGuard implements CanActivate {
     const req=context.switchToHttp().getRequest<AuthRequest>();
     const res=context.switchToHttp().getResponse<Response>();
     const write=!['GET','HEAD','OPTIONS'].includes(req.method);
-    const privateRead=req.path.startsWith('/account');
-    if(req.path.startsWith('/auth') || req.path.startsWith('/community') || privateRead) res.setHeader('Cache-Control','no-store');
+    const path=process.env.SERVE_FRONTEND === 'true' ? req.path.replace(/^\/api(?=\/|$)/,'') : req.path;
+    const privateRead=path.startsWith('/account');
+    if(path.startsWith('/auth') || path.startsWith('/community') || privateRead) res.setHeader('Cache-Control','no-store');
     if(write && req.headers.origin!==frontendOrigin()) throw new ForbiddenException('Pyyntö ei tullut sovelluksesta.');
     if(!write && !privateRead) return true;
-    if(['/auth/login','/auth/register','/auth/logout'].includes(req.path)) return true;
+    if(['/auth/login','/auth/register','/auth/logout'].includes(path)) return true;
     const user=await this.accounts.current(req);
     if(!user) throw new UnauthorizedException('Kirjaudu sisään jatkaaksesi.');
     req.account=user;

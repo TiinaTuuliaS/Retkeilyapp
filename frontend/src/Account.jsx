@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import PersonalSpace from './PersonalSpace';
 import SocialSpace from './Community';
 import { offlineOwner, rememberOwner, forgetOwner } from './offline-area';
-export const API = 'http://localhost:3000';
+import { API } from './api.js';
+export { API } from './api.js';
 const Auth = createContext(null);
 export async function accountRequest(path, options = {}) {
   const r = await fetch(`${API}${path}`, { signal: AbortSignal.timeout(10000), ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...options.headers } });
@@ -86,7 +87,7 @@ export default function AccountPage() {
   }, [user,retry]);
   return <><header className="site-header"><a className="brand" href="#/">⌁ Konkari</a><a href="#/">← Takaisin kartalle</a></header><main className="account-page">
     <h1>{user ? 'Oma sivu' : register ? 'Luo Konkari-tili' : 'Kirjaudu Konkariin'}</h1>
-    {user?.offline ? <><p>Offline-tallennus käyttäjän {user.displayName} havaintojonoon. Kirjautuminen tarkistetaan ennen lähetystä. Oma sivu tarvitsee verkkoyhteyden.</p><a href="#/parks/ukk">Avaa tallennettu UKK-alue</a><p><button className="secondary" onClick={() => setUser(null)}>Lopeta paikallinen käyttö</button></p></> : loading ? <p>Ladataan kirjautumistilaa…</p> : error ? <p role="alert">{error} <button onClick={refresh}>Yritä uudelleen</button></p> : !user ? <>
+    {user?.offline ? <><p>Offline-tallennus käyttäjän {user.displayName} havaintojonoon. Kirjautuminen tarkistetaan ennen lähetystä. Oma sivu tarvitsee verkkoyhteyden.</p><a href="#/">Avaa tallennetut alueet kartalla</a><p><button className="secondary" onClick={() => setUser(null)}>Lopeta paikallinen käyttö</button></p></> : loading ? <p>Ladataan kirjautumistilaa…</p> : error ? <p role="alert">{error} <button onClick={refresh}>Yritä uudelleen</button></p> : !user ? <>
       <p>Tallenna kiinnostavat kohteet ja löydä omat havaintosi samasta paikasta.</p>
       <form className="report-form account-form" onSubmit={async e => {
         e.preventDefault(); if(busy) return; setBusy(true); setMessage('');

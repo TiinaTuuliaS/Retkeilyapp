@@ -4,7 +4,7 @@ import App from './App';
 import AccountPage from './Account';
 import { CommunityPage } from './Community';
 
-const API = 'http://localhost:3000';
+import { API } from './api.js';
 export default function ParkRouter() {
   const [route, setRoute] = useState(() => window.location.hash);
   const [page, setPage] = useState(null);
@@ -34,6 +34,6 @@ export default function ParkRouter() {
   if (route === '#/account') return <AccountPage />;
   if (route === '#/community') return <CommunityPage />;
   if (!page || page.route !== route) return <main className="route-status"><a href="#/">← Kaikki kohteet</a>
-    {error ? <><p role="alert">{error}</p><p>Ilman yhteyttä voit avata vain etukäteen tallennetun alueen. <a href="#/parks/ukk">Avaa UKK:n offline-kokeilu</a>.</p><button onClick={() => { setError(''); setAttempt(n => n+1); }}>Yritä uudelleen</button></> : <p role="status">Ladataan puistotietoja…</p>}</main>;
+    {error ? <><p role="alert">{error}</p><p>Ilman yhteyttä voit avata vain etukäteen tallennetun alueen. <a href="#/">Avaa tallennetut alueet kartalla</a>.</p><button onClick={() => { setError(''); setAttempt(n => n+1); }}>Yritä uudelleen</button></> : <p role="status">Ladataan puistotietoja…</p>}</main>;
   return <App initialLocationId={/^#\/location\/\d+$/.test(route) ? Number(route.split('/')[2]) : null} key={route} parks={page.parks} park={page.park} />;
 }

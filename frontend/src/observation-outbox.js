@@ -1,3 +1,4 @@
+import { API } from './api.js';
 const database = () => new Promise((resolve,reject) => {
   const request=indexedDB.open('konkari-observations',1);
   request.onupgradeneeded=()=>request.result.createObjectStore('outbox',{keyPath:'requestId'});
@@ -19,7 +20,7 @@ export const deviceStore={
 };
 
 // Dependencies are injectable so lost responses/restarts can be tested without a browser.
-export function createOutbox({store,fetcher,notify=()=>{},api='http://localhost:3000'}) {
+export function createOutbox({store,fetcher,notify=()=>{},api=API}) {
   let running=null;
   const persist=async item=>{await store.put(item);notify();};
   async function deliver(accountId,retryErrors=false) {

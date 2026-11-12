@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, CircleMarker, Popup, GeoJSON, useMap } from 'r
 import './App.css';
 import OfflineArea from './OfflineArea';
 import OfflineMap from './OfflineMap';
-import { readArea, publicFetch, inside } from './offline-area';
+import { readAreas, areaKey, selectedArea, selectArea, publicFetch, inside } from './offline-area';
 import { AccountLink, SaveLocation, useAccount } from './Account';
 import ParkNavigation from './ParkNavigation';
 import WaterObservations from './WaterObservations';
@@ -13,7 +13,7 @@ import { offlineHelp } from './OfflineStatus';
 import { geoJSON } from 'leaflet';
 import { filterLocations, hasPoint } from './location-list';
 
-const API = 'http://localhost:3000';
+import { API } from './api.js';
 const typeNames = { rest_shelter: 'Taukokatos', weather_shelter: 'Sääsuoja', lean_to: 'Laavu', shelter: 'Laavu, kota tai kammi', fireplace: 'Tulentekopaikka', water: 'Vesipiste', rest_area: 'Taukopaikka', campsite: 'Telttailupaikka' };
 const targetNames = { general: 'Kohde yleisesti', toilet: 'Käymälä', water: 'Vesipiste' };
 const yesNo = value => value === true ? 'Kyllä' : value === false ? 'Ei' : 'Ei tietoa';
@@ -48,19 +48,25 @@ function MapArea({ onChange }) {
 export default function App({ park = null, parks = [], initialLocationId = null }) {
   const { user } = useAccount();
   const [liveLocations, setLocations] = useState([]);
-  const [pack, setPack] = useState(null);
-  const [offlineView, setOfflineView] = useState(!navigator.onLine);
+  const [packs, setPacks] = useState([]);
+  const [activeArea, setActiveArea] = useState(selectedArea);
+  const [offlineView, setOfflineView] = useState(() => !navigator.onLine || sessionStorage.getItem('konkari-offline-view') === 'true');
   useEffect(() => {
     let live = true;
-    const refresh = () => readArea().then(p => { if (live) setPack(p || null); }).catch(() => {});
+    const refresh = () => readAreas().then(p => { if (live) setPacks(p); }).catch(() => {});
     const offline = () => setOfflineView(true);
+    const show = e => { setActiveArea(e.detail.key); setOfflineView(e.detail.show); setSelectedId(null); setFocus(null); };
+    window.addEventListener('konkari-show-area', show);
     refresh();
     window.addEventListener('konkari-area', refresh);
     window.addEventListener('konkari-cached-data', offline);
     window.addEventListener('offline', offline);
-    return () => { live = false; window.removeEventListener('konkari-area', refresh); window.removeEventListener('konkari-cached-data', offline); window.removeEventListener('offline', offline); };
+    return () => { live = false; window.removeEventListener('konkari-show-area', show); window.removeEventListener('konkari-area', refresh); window.removeEventListener('konkari-cached-data', offline); window.removeEventListener('offline', offline); };
   }, []);
-  const offlineActive = !!pack && offlineView && (!park || park.slug === 'ukk');
+  const availablePacks = packs.filter(p => !park || p.manifest.parkSlug === park.slug);
+  const pack = availablePacks.find(p => initialLocationId && p.data['/locations'].some(l => l.id === initialLocationId)) || availablePacks.find(p => areaKey(p.manifest) === activeArea) || availablePacks[0];
+  const offlineActive = !!pack && offlineView;
+  useEffect(() => { window.dispatchEvent(new CustomEvent('konkari-map-state', { detail: offlineActive ? areaKey(pack.manifest) : null })); }, [offlineActive, pack]);
   const locations = offlineActive ? pack.data['/locations'] : liveLocations;
   const [reports, setReports] = useState([]);
   const [selectedId, setSelectedId] = useState(initialLocationId);
@@ -146,7 +152,7 @@ export default function App({ park = null, parks = [], initialLocationId = null 
 </>}
 
       {loadError && <p className="error-banner" role="alert">{loadError}</p>}
-      {(!park || park.slug === 'ukk') && <OfflineArea pack={pack} active={offlineActive} onToggle={() => { setOfflineView(v => !v); setSelectedId(null); setFocus(null); }} />}
+      {(park?.slug === 'ukk' ? ['ukk'] : []).map(key => <OfflineArea key={key} area={key} pack={packs.find(p => areaKey(p.manifest) === key)} active={offlineActive && areaKey(pack.manifest) === key} onToggle={() => { setActiveArea(key); selectArea(key); setOfflineView(!(offlineActive && areaKey(pack.manifest) === key)); setSelectedId(null); setFocus(null); }} />)}
       <div className="explorer">
         <section id="retkikartta" className="map-panel" aria-label="Retkikohteiden kartta">
           <div className="map-toolbar"><span>{loading ? 'Ladataan kohteita…' : `${visible.length} ${searching ? 'hakutulosta' : 'kohdetta kartan alueella'}`}</span><button className="secondary" onClick={locate}>◎ Paikanna minut</button></div>
@@ -168,6 +174,7 @@ export default function App({ park = null, parks = [], initialLocationId = null 
             {selected.sourceStatus === 'out-of-service-temporarily' && <p className="error-banner"><strong>Tilapäisesti pois käytöstä · {selected.source?.name}</strong><br />Lähteen muokkauspäivä: {selected.sourceStatusDate?.slice(0,10).split('-').reverse().join('.') || 'Ei tietoa'}. Käyttäjähavainnot näytetään erikseen.</p>}
             <UsageObservations key={`usage-${selected.id}`} locationId={selected.id} locationName={selected.name} api={API} />
             <SaveLocation key={`save-${selected.id}-${user?.id || 0}`} locationId={selected.id} />
+            {['hervanta', 'ukk'].filter(key => inside(selected, key === 'hervanta' ? [23.77,61.425,23.84,61.465] : [27.38,68.32,27.56,68.40])).map(key => <OfflineArea key={key} area={key} pack={packs.find(p => areaKey(p.manifest) === key)} active={offlineActive && areaKey(pack.manifest) === key} onToggle={() => { setActiveArea(key); selectArea(key); setOfflineView(!(offlineActive && areaKey(pack.manifest) === key)); setFocus(null); }} />)}
             <h3>Paikan palvelut</h3>
             <dl className="services"><div><dt>Käymälä</dt><dd>{yesNo(selected.services?.toilet)}</dd></div><div><dt>Vesipiste</dt><dd>{({ 'year-round': 'Ympärivuotinen', seasonal: 'Kausittainen', exists: 'Kaivo · saatavuus havaintojen mukaan' })[selected.services?.waterPoint] || 'Ei tietoa'}</dd></div><div><dt>Vapaa käyttö</dt><dd>{yesNo(selected.services?.freeUse)}</dd></div></dl>
             <p className="source-note">{selected.source ? <>Perustiedot: <a href={selected.source.url} target="_blank" rel="noreferrer">{selected.source.name}</a>.{selected.source.license && <> {selected.source.attribution} · <a href={selected.source.licenseUrl} target="_blank" rel="noreferrer">{selected.source.license}</a> · <a href={`${API}${selected.source.downloadUrl}`} target="_blank" rel="noreferrer">Lataa OSM-kohdeaineisto</a>.</>}</> : 'Palvelutietojen lähdettä ei ole saatavilla.'} Ei tietoa tarkoittaa, ettei palvelusta ole vahvistettua tietoa.</p>

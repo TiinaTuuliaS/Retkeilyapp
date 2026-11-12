@@ -1,4 +1,41 @@
-# UKK:n rajattu offline-kokeilu
+# Offline-kokeilu: UKK ja Hervanta–Suolijärvi
+
+## Hervannan lähitestit (12.11.2026)
+
+Yläpalkin **Havainnot kulkevat mukana myös katveessa** -osion sisältä löytyvä
+**Hervanta–Suolijärvi mukaan katveeseen** tallentaa oman noin 4 × 4 km
+testialueen (23.77–23.84 E, 61.425–61.465 N). Mukana ovat nykyiset
+**Suoliojan nuotiopaikka (96)** ja **Vuoreksenrannan nuotiopaikka (97)**
+Särkijärven retkeilyalueelta. Uutta kansallispuisto- tai aluesivua ei luotu.
+
+Kartta on 3 640 444 tavua (noin 3,6 Mt) + tallennushetken kohde- ja havaintotiedot.
+Valitse tallennuksen jälkeen **Näytä tallennettu alue**. Viimeksi valittu alue
+muistetaan etusivun uudelleenavausta varten. Molemmat alueet voivat olla tallessa
+yhtä aikaa; toisen lataaminen tai poistaminen ei korvaa tai poista toista.
+Vanha UKK-tallennus säilyy yhteensopivana ilman uudelleenlatausta.
+
+Lähde: https://www.nic.funet.fi/index/geodata/mml/peruskartta/2025/M4/M42/M4211R.png
+Maastotiedot © Maanmittauslaitos 2025, CC BY 4.0, jakelu CSC/Paituli.
+Kartta on rajattu, muunnettu EPSG:3067 → EPSG:3857 ja pienennetty WebP-kuvaksi.
+Toisto: `.tools/offline-python/Scripts/python.exe scripts/prepare-offline-hervanta.py`.
+Manifesti: `frontend/public/offline/hervanta.json`.
+
+Käynnistä backend komennolla `.\back` ja offline-esikatselu komennolla `.\offline`.
+Jos esikatselu on jo käynnissä, pysäytä se ennen uutta buildia. Sulje vanhat
+Konkari-välilehdet buildin jälkeen ja avaa sivu uudelleen, jotta uusi offline-versio
+aktivoituu. Älä tyhjennä selaintietoja: ne sisältävät lähettämättömät havainnot.
+
+Selaintesti kattaa myös molempien alueiden samanaikaisen tallennuksen, Hervannan
+uudelleenavaamisen ilman verkkoa, kummankin nuotiopaikan raportoinnin ja alueen
+poistamisen niin, että UKK ja jonossa olevat havainnot säilyvät. Havaintojen lähetys
+on testissä simuloitu. Oikea puhelimen GPS/lentotilatesti tarvitsee yhä HTTPS-ympäristön.
+
+Yhdistetyn kohdeaineiston yksikkötestit:
+`.tools/node-v22.23.2-win-x64/node.exe --test frontend/src/offline-area.test.js`.
+
+Yläpalkissa ovat kaikkien kokeilualueiden lataukset ja havaintojono. Etusivulla ei
+ole erillisiä aluenostoja. UKK:n sivulla näkyy sen oma kokeilualue, ja offline-alueeseen
+kuuluvan kohteen kortissa on kyseisen alueen lataus ja tallennustila.
 
 ## Mitä mukana on
 
@@ -21,7 +58,8 @@
    .\retki.cmd frontend preview
    ```
 
-4. Avaa `http://localhost:5173/`, kirjaudu ja avaa **UKK mukaan katveeseen**.
+4. Avaa `http://localhost:5173/`, kirjaudu ja avaa yläpalkin
+   **Havainnot kulkevat mukana myös katveessa**, sitten **UKK mukaan katveeseen**.
    Jos painike on aluksi pois käytöstä, päivitä sivu: sovelluksen tiedostojen
    pitää ensin valmistua selaimen offline-välimuistiin.
 5. Valitse **Tallenna alue offline-käyttöön**. Odota vahvistusta. Näytä tallennettu alue.

@@ -37,16 +37,19 @@ let { context, page } = await launch();
 try {
   await page.goto(base + '/#/parks/ukk');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  await page.getByText('UKK mukaan katveeseen', { exact: false }).click();
-  await page.getByRole('button', { name: 'Tallenna alue offline-käyttöön' }).click();
-  await page.getByText('Alue valmis:', { exact: false }).waitFor();
+  await page.locator('.offline-status > details > summary').click();
+  assert.ok((await page.locator('.offline-status').boundingBox()).height < 260);
+  await page.locator('.offline-status').screenshot({ path: '.tools/offline-test-results/offline-menu.png' });
+  await page.locator('.offline-status').locator('.offline-area > details > summary').filter({ hasText: 'UKK' }).click();
+  await page.locator('.offline-status').getByRole('button', { name: 'Tallenna alue offline-käyttöön' }).click();
+  await page.locator('.offline-status').getByText('Alue valmis:', { exact: false }).waitFor();
   const storedAt = await page.evaluate(async () => {
     const db = await new Promise(r => { const q = indexedDB.open('konkari-offline-area'); q.onsuccess = () => r(q.result); });
     const pack = await new Promise(r => { const q = db.transaction('area').objectStore('area').get('ukk'); q.onsuccess = () => r(q.result); });
     db.close(); return pack.savedAt;
   });
   badImage = true;
-  await page.getByRole('button', { name: 'Päivitä tallennettu alue' }).click();
+  await page.locator('.offline-status').getByRole('button', { name: 'Päivitä tallennettu alue' }).click();
   await page.getByText('Kartan eheystarkistus epäonnistui.').waitFor();
   assert.ok(await page.getByText('Alue tallennettu', { exact: false }).count());
   assert.equal(await page.evaluate(async () => {
@@ -96,11 +99,50 @@ try {
   assert.equal(sent.length, 1);
   assert.equal(sent[0].accountId, 999999);
   assert.equal(sent[0].data.comment, 'Offline test only, never sent to the real database.');
-  await page.getByText('UKK mukaan katveeseen', { exact: false }).click();
+  // Download a second area without replacing the original UKK snapshot.
+  await page.goto(base + '/#/');
+  assert.equal(await page.locator('main > .offline-area').count(), 0);
+  await page.locator('.offline-status > details').evaluate(el => { el.open = true; });
+  const hervanta = () => page.locator('.offline-status').getByRole('region', { name: 'Hervanta–Suolijärvi offline-karttakokeilu', exact: true });
+  await hervanta().locator(':scope > details > summary').click();
+  await hervanta().getByRole('button', { name: 'Tallenna alue offline-käyttöön' }).click();
+  await hervanta().getByText('Alue valmis: kartta ja 2 kohdetta', { exact: false }).waitFor();
+  assert.deepEqual(await page.evaluate(async () => {
+    const db=await new Promise(r=>{const q=indexedDB.open('konkari-offline-area');q.onsuccess=()=>r(q.result);});
+    const keys=await new Promise(r=>{const q=db.transaction('area').objectStore('area').getAllKeys();q.onsuccess=()=>r(q.result);});db.close();return keys;
+  }), ['hervanta','ukk']);
+  await hervanta().getByRole('button', { name: 'Näytä tallennettu alue' }).click();
+  await context.close();
+  disconnected = true;
+  ({ context, page } = await launch());
+  await context.setOffline(true);
+  await page.goto(base + '/#/');
+  await page.locator('.leaflet-image-layer').waitFor();
+  for (const name of ['Suoliojan nuotiopaikka', 'Vuoreksenrannan nuotiopaikka']) {
+    await page.getByRole('button', { name: new RegExp(name) }).click();
+    assert.equal(await page.locator('.place-card .offline-area').count(), 1);
+    await page.locator('#comment').fill('Hervanta offline browser test: ' + name);
+    await page.getByRole('button', { name: 'Tallenna havainto', exact: true }).click();
+    await page.getByText('Havainto tallennettu tälle laitteelle.', { exact: false }).waitFor();
+  }
+  await page.reload();
+  await page.getByText('2 lähetysjonossa', { exact: false }).waitFor();
+  await page.screenshot({ path: '.tools/offline-test-results/hervanta.png', fullPage: true });
+  await page.locator('.offline-status > details > summary').click();
+  // Deleting only Hervanta keeps UKK and both queued reports intact.
+  await hervanta().locator(':scope > details > summary').click();
   page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('button', { name: 'Poista alue laitteelta' }).click();
-  await page.getByText('Offline-alue poistettu. Havaintojono säilyi.').waitFor();
+  await hervanta().getByRole('button', { name: 'Poista alue laitteelta' }).click();
+  await hervanta().getByText('Offline-alue poistettu.', { exact: false }).waitFor();
+  await page.getByText('2 lähetysjonossa', { exact: false }).waitFor();
+  await page.goto(base + '/#/parks/ukk');
+  await page.getByRole('button', { name: /Sivakkaojan laavu/ }).waitFor();
+  disconnected = false;
+  await context.setOffline(false);
+  await page.reload();
   await page.getByText('Havainnot lähetetty', { exact: false }).waitFor();
+  assert.equal(sent.length, 3);
+  assert.deepEqual(sent.slice(1).map(r=>r.locationId).sort((a,b)=>a-b), [96,97]);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ ok: true, tested: ['complete download', 'corrupt update rejected', 'browser closed and reopened offline', 'local raster rendered', 'offline report survives reload', 'wrong account never sends', 'same account syncs once', '390px no overflow'], previousSnapshot: storedAt }));
+  console.log(JSON.stringify({ ok: true, tested: ['complete download', 'corrupt update rejected', 'browser closed and reopened offline', 'local raster rendered', 'offline report survives reload', 'wrong account never sends', 'same account syncs once', '390px no overflow', 'two independent offline areas', 'both Hervanta locations reported offline', 'area deletion preserves UKK and queued reports'], previousSnapshot: storedAt }));
 } finally { await context.close(); }

@@ -2,7 +2,6 @@ import { AccountsModule } from './accounts/accounts';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { LocationsModule } from './locations/locations.module';
 import { ReportsModule } from './reports/reports.module';
 import { getDatabaseConfig } from '../database.config';
@@ -28,6 +27,6 @@ const database = getDatabaseConfig();
     ParksModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [],
 })
 export class AppModule {}
