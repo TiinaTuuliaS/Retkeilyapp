@@ -1,5 +1,5 @@
 KONKARI – uuden kehityskeskustelun lähtötiedot
-Päivitetty 12.11.2026
+Päivitetty 2.12.2026
 
 TAVOITE JA TYÖTAPA
 Suomen retkikohteita kokoava sovellus, jossa retkeilijät raportoivat kohteiden,
@@ -84,6 +84,20 @@ ja muun tuotantovalmiuden tarkistus. Käyttäjien uusien kohteiden lisäys ja
 pelillistäminen ovat ideoita, eivät valmiita ominaisuuksia.
 
 HYÖDYLLISET TIEDOSTOT
+2.12.2026: tietosuojasivu #/privacy ja lomake omalla sivullaan. Etusivulla
+vain alareunan linkki; rekisteröitymisessä lyhyt informointi. Rekisterinpitäjä
+Tiina S; henkilökohtaista sähköpostia ei julkaista eikä lisätä frontend-koodiin.
+Pyynnöt tallentuvat uuteen privacy_requests-tauluun ja näkyvät vain adminille
+tietosuojasivun lopussa. Ei sähköposti-ilmoituksia: ylläpidon on seurattava inboxia.
+Paikallinen db:privacy-migraatio tehty; vanhat kohteet ja käyttäjät säilytetty.
+Julkaisun tietosuoja-avoimet kohdat ja ylläpidon ohje: docs/privacy-prelaunch.md.
+Ulkoisen Google Fonts -palvelun fonttilataus poistettu.
+Tietosuojan rajatut tarkistukset: 7 eristettyä HTTP-testiä läpi (vastaanotto,
+validointi, Origin, ylläpitäjäoikeudet ja lähetysrajoitus). Molemmat buildit OK.
+Selainkoe puhelin-/työpöytäkoossa: sivu ei tarvitse puisto-API:a, virhe säilyttää
+lomaketekstin ja onnistuminen näyttää kuittauksen. Testilähetykset simuloitu;
+oikeaan kantaan ei tallennettu viestejä. Oma ylläpitotili vielä varmistettava.
+
 Railway-valmistelu 12.11.2026: juuren Dockerfile ja railway.json rakentavat
 frontendin ja backendin yhteen palveluun (sama HTTPS-origin, API /api).
 Paikalliset käynnistyskomennot säilyvät. Siirto- ja puhelintestiohje:

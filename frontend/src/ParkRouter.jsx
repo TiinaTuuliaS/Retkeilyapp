@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import App from './App';
 import AccountPage from './Account';
 import { CommunityPage } from './Community';
+import PrivacyPage from './Privacy';
 
 import { API } from './api.js';
 export default function ParkRouter() {
@@ -16,6 +17,7 @@ export default function ParkRouter() {
     return () => window.removeEventListener('hashchange', change);
   }, []);
   useEffect(() => {
+    if (route === '#/privacy') return;
     const abort = new AbortController();
     const slug = route.startsWith('#/parks/') ? route.slice(8) : null;
     async function load() {
@@ -31,6 +33,7 @@ export default function ParkRouter() {
     load().catch(e => { if (e.name !== 'AbortError') setError(e.message); });
     return () => abort.abort();
   }, [route, attempt]);
+  if (route === '#/privacy') return <PrivacyPage />;
   if (route === '#/account') return <AccountPage />;
   if (route === '#/community') return <CommunityPage />;
   if (!page || page.route !== route) return <main className="route-status"><a href="#/">← Kaikki kohteet</a>

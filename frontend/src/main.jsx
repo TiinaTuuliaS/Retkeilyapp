@@ -20,6 +20,6 @@ if (import.meta.env.DEV && 'serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AccountProvider><OfflineStatus /><App /></AccountProvider>
+    <AccountProvider><OfflineStatus /><App /><footer className="site-footer"><span>Konkari · Jätä jälkeesi hyödyllinen havainto.</span><a href="#/privacy">Tietosuoja ja yhteydenotto</a></footer></AccountProvider>
   </StrictMode>,
 )

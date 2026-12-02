@@ -100,6 +100,7 @@ export default function AccountPage() {
         {register && <><label htmlFor="display-name">Nimimerkki</label><input id="display-name" name="displayName" autoComplete="nickname" required minLength={2} maxLength={60} disabled={busy} /></>}
         <label htmlFor="email">Sähköposti</label><input id="email" name="email" type="email" autoComplete="username" required maxLength={254} disabled={busy} />
         <label htmlFor="password">Salasana (12–128 merkkiä)</label><input id="password" name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} required minLength={12} maxLength={128} disabled={busy} />
+        {register && <p className="source-note">Rekisterinpitäjä on Tiina S. Käytämme sähköpostiasi, nimimerkkiäsi ja suojattua salasanaa tilin tarjoamiseen. <a href="#/privacy">Lue tietosuojakuvaus ja oikeutesi</a>. Tilitietoja ei julkaista julkisten havaintojen mukana.</p>}
         <button className="primary" disabled={busy}>{busy ? 'Odota…' : register ? 'Luo tili' : 'Kirjaudu'}</button>
       </form><button className="secondary account-switch" disabled={busy} onClick={() => { setRegister(v=>!v); setMessage(''); }}>{register ? 'Minulla on jo tili' : 'Luo uusi tili'}</button>
     </> : <>

@@ -1,0 +1,7 @@
+Tool: built-in image_gen (no API key or fallback CLI).
+Final asset: frontend/src/assets/forest-canopy.jpg
+Encoding: original generated PNG converted to JPEG quality 80 for web delivery.
+The pale green treatment is applied in CSS, not baked into the image. The original generation prompt below mentioned lilac; the overlay was subsequently changed without regenerating the image.
+
+Prompt:
+Create one photorealistic background photograph for a Finnish hiking app card. Straight-down drone view of a dense Finnish mixed boreal forest canopy, spruce and pine with a few pale birches, soft overcast daylight, calm natural muted sage green colors. Trees fill the whole square composition, organic detailed canopy, no horizon, no sky, no people, no buildings, no roads, no text, no logos or watermark. Intended as a quiet background behind dark text with a pale lilac CSS overlay, so keep tonal contrast gentle and lighting even. Square 1024x1024.

@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { OfflineObservationsController, OfflineObservationsService } from './offline-observations';
 import { JournalController, JournalService } from './journal';
 import { CommunityService, CommunityController, PublicCommunityController } from './community';
+import { PrivacyService, PrivacyController, PrivacyInboxController } from './privacy';
 import { DataSource } from 'typeorm';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import type { Request, Response } from 'express';
@@ -119,10 +120,10 @@ export class SessionGuard implements CanActivate {
     const write=!['GET','HEAD','OPTIONS'].includes(req.method);
     const path=process.env.SERVE_FRONTEND === 'true' ? req.path.replace(/^\/api(?=\/|$)/,'') : req.path;
     const privateRead=path.startsWith('/account');
-    if(path.startsWith('/auth') || path.startsWith('/community') || privateRead) res.setHeader('Cache-Control','no-store');
+    if(path.startsWith('/auth') || path.startsWith('/community') || path.startsWith('/privacy') || privateRead) res.setHeader('Cache-Control','no-store');
     if(write && req.headers.origin!==frontendOrigin()) throw new ForbiddenException('Pyyntö ei tullut sovelluksesta.');
     if(!write && !privateRead) return true;
-    if(['/auth/login','/auth/register','/auth/logout'].includes(path)) return true;
+    if(['/auth/login','/auth/register','/auth/logout'].includes(path) || (path === '/privacy/requests' && req.method === 'POST')) return true;
     const user=await this.accounts.current(req);
     if(!user) throw new UnauthorizedException('Kirjaudu sisään jatkaaksesi.');
     req.account=user;
@@ -145,5 +146,5 @@ export class AccountController {
   @Delete('saved/:id') remove(@Req() req:AuthRequest,@Param('id',ParseIntPipe) id:number) { return this.accounts.save(req.account!.id,id,true); }
 }
 @Global()
-@Module({providers:[AccountsService,JournalService,CommunityService,OfflineObservationsService,{provide:APP_GUARD,useClass:SessionGuard}],controllers:[AuthController,AccountController,JournalController,CommunityController,PublicCommunityController,OfflineObservationsController],exports:[AccountsService]})
+@Module({providers:[AccountsService,JournalService,CommunityService,OfflineObservationsService,PrivacyService,{provide:APP_GUARD,useClass:SessionGuard}],controllers:[AuthController,AccountController,JournalController,CommunityController,PublicCommunityController,OfflineObservationsController,PrivacyController,PrivacyInboxController],exports:[AccountsService]})
 export class AccountsModule {}

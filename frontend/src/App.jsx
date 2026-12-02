@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, GeoJSON, useMap } from 'react-leaflet';
 import './App.css';
+import './modern.css';
 import OfflineArea from './OfflineArea';
 import OfflineMap from './OfflineMap';
 import { readAreas, areaKey, selectedArea, selectArea, publicFetch, inside } from './offline-area';
@@ -202,6 +203,6 @@ export default function App({ park = null, parks = [], initialLocationId = null 
         {!reports.some(r => park.locationIds.includes(r.location?.id)) && <p>Alueen kohteista ei ole vielä raportteja.</p>}
       </section>}
 
-    </main><footer>Konkari · Jätä jälkeesi hyödyllinen havainto.</footer>
+    </main>
   </div>;
 }

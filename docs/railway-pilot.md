@@ -63,6 +63,10 @@ Lähetä paikalliset jonot ennen siirtymistä; älä tyhjennä selaintietoja.
 
 ## Ennen muiden testaajien kutsumista
 
+Tietosuojasivu ja yksityinen yhteydenottolomake lisätty 2.12.2026.
+Katso `docs/privacy-prelaunch.md`: migraatio `db:privacy`, ylläpitäjän
+saapuneiden seuranta sekä vielä vahvistettavat julkaisutiedot.
+
 Tietosuojakuvaus todellisen tietojenkäsittelyn mukaan, yhteydenottotapa,
 menettely omien tietojen saamiseen ja poistamiseen sekä selkeät beta-rajaukset.
 Tarkista palveluntarjoajan käsittelyehdot ja tietojen sijainti. Salasanan palautus
